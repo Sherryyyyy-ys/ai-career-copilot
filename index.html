@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AI Career Copilot</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black: #0f0f0f;
+  --dark: #1c1c1c;
+  --mid: #555;
+  --light: #999;
+  --muted: #c8c8c8;
+  --border: #e8e8e8;
+  --bg: #f6f5f3;
+  --white: #ffffff;
+  --green: #2d6a20;
+  --green-bg: #edf6e8;
+  --amber: #7a5500;
+  --amber-bg: #fdf4e4;
+  --red: #902020;
+  --red-bg: #fde8e8;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', -apple-system, "PingFang SC", sans-serif;
+  background: var(--bg);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+/* ── Phone shell ── */
+.phone-shell {
+  width: 375px;
+  min-height: 780px;
+  background: var(--white);
+  border-radius: 40px;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.14), 0 2px 8px rgba(0,0,0,0.06);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* ── Status bar ── */
+.status-bar {
+  background: var(--black);
+  padding: 12px 24px 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+}
+.status-time { font-size: 12px; font-weight: 500; color: #fff; }
+.status-icons { display: flex; gap: 5px; align-items: center; }
+.status-icons span { font-size: 11px; color: rgba(255,255,255,0.7); }
+
+/* ── Screens ── */
+.screen { display: none; flex-direction: column; flex: 1; overflow: hidden; }
+.screen.active { display: flex; }
+
+/* ─── SCREEN 1: Input ─── */
+.hero {
+  background: var(--black);
+  padding: 22px 22px 20px;
+  flex-shrink: 0;
+}
+.hero-eyebrow {
+  font-size: 10px; letter-spacing: 0.14em; color: rgba(255,255,255,0.35);
+  margin-bottom: 10px; font-weight: 400;
+}
+.hero-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 28px; color: #fff; line-height: 1.2; margin-bottom: 5px;
+}
+.hero-sub { font-size: 12px; color: rgba(255,255,255,0.38); font-weight: 300; }
+.step-pills { display: flex; gap: 6px; margin-top: 16px; }
+.pill {
+  padding: 4px 11px; border-radius: 20px; font-size: 10px;
+  background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.38);
+  font-weight: 400; transition: all 0.2s;
+}
+.pill.active { background: rgba(255,255,255,0.9); color: var(--black); font-weight: 500; }
+
+.input-body { flex: 1; padding: 18px 20px; overflow-y: auto; }
+.field-label {
+  font-size: 10px; color: var(--light); letter-spacing: 0.08em;
+  font-weight: 500; margin-bottom: 7px; display: flex; justify-content: space-between;
+}
+.field-label span { font-weight: 300; color: var(--muted); letter-spacing: 0; }
+textarea {
+  width: 100%; border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px 14px; font-size: 13px; font-family: inherit;
+  color: var(--dark); background: #fafafa; resize: none;
+  line-height: 1.65; transition: border-color 0.15s, background 0.15s;
+  outline: none;
+}
+textarea:focus { border-color: var(--dark); background: var(--white); }
+textarea::placeholder { color: var(--muted); font-size: 12px; }
+.char-hint { font-size: 10px; color: var(--muted); text-align: right; margin-top: 4px; margin-bottom: 16px; }
+
+.btn-primary {
+  width: 100%; padding: 14px; background: var(--black); color: var(--white);
+  border: none; border-radius: 12px; font-size: 14px; font-weight: 500;
+  font-family: inherit; cursor: pointer; transition: opacity 0.15s; margin-top: 4px;
+}
+.btn-primary:hover { opacity: 0.85; }
+.btn-primary:active { transform: scale(0.98); }
+.btn-primary:disabled { opacity: 0.3; cursor: not-allowed; }
+.btn-ghost {
+  width: 100%; padding: 11px; background: transparent; color: var(--light);
+  border: 1px solid var(--border); border-radius: 12px; font-size: 13px;
+  font-family: inherit; cursor: pointer; margin-top: 8px; transition: all 0.15s;
+}
+.btn-ghost:hover { border-color: var(--dark); color: var(--dark); }
+
+/* ─── SCREEN 2: Loading ─── */
+.loading-nav {
+  background: var(--white); padding: 14px 20px 12px;
+  border-bottom: 1px solid var(--border); flex-shrink: 0;
+  display: flex; align-items: center; gap: 10px;
+}
+.back-btn {
+  width: 28px; height: 28px; border-radius: 50%; background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 14px; color: var(--dark); border: none; font-family: inherit;
+}
+.nav-title-text { font-size: 15px; font-weight: 500; color: var(--dark); }
+
+.loading-body {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; padding: 32px 24px;
+}
+.loader-ring {
+  width: 56px; height: 56px; border-radius: 16px; background: var(--black);
+  display: flex; align-items: center; justify-content: center; margin-bottom: 20px;
+}
+.spinner {
+  width: 24px; height: 24px;
+  border: 2px solid rgba(255,255,255,0.2);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-title { font-size: 16px; font-weight: 500; color: var(--dark); margin-bottom: 6px; }
+.loading-sub {
+  font-size: 12px; color: var(--light); text-align: center;
+  line-height: 1.7; margin-bottom: 28px; font-weight: 300;
+}
+.steps-list { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+.step-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px; border-radius: 10px; background: var(--bg);
+  transition: all 0.3s;
+}
+.step-row.s-done { background: var(--green-bg); }
+.step-row.s-running { background: var(--white); border: 1px solid var(--border); }
+.step-row.s-pending { opacity: 0.5; }
+.step-icon {
+  width: 22px; height: 22px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; flex-shrink: 0; background: var(--muted); color: var(--white);
+}
+.step-row.s-done .step-icon { background: var(--green); }
+.step-row.s-running .step-icon { background: var(--black); }
+.mini-spin {
+  width: 10px; height: 10px;
+  border: 1.5px solid rgba(255,255,255,0.3);
+  border-top-color: #fff; border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+.step-label { font-size: 13px; color: var(--mid); }
+.step-row.s-done .step-label { color: var(--green); font-weight: 500; }
+.step-row.s-running .step-label { color: var(--dark); font-weight: 500; }
+.step-row.s-pending .step-label { color: var(--muted); }
+
+/* ─── SCREEN 3: Result ─── */
+.result-nav {
+  background: var(--white); padding: 14px 20px 0;
+  border-bottom: 1px solid var(--border); flex-shrink: 0;
+}
+.result-nav-top {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
+}
+.tabs { display: flex; gap: 0; }
+.tab-btn {
+  flex: 1; text-align: center; padding: 8px 0; font-size: 12px; color: var(--muted);
+  border-bottom: 2px solid transparent; cursor: pointer; font-family: inherit;
+  background: none; border-top: none; border-left: none; border-right: none;
+  transition: all 0.15s; font-weight: 400;
+}
+.tab-btn.on { color: var(--dark); font-weight: 500; border-bottom-color: var(--dark); }
+
+.result-body { flex: 1; overflow-y: auto; padding: 16px 20px 80px; }
+.tab-panel { display: none; }
+.tab-panel.on { display: block; }
+
+.sec-title {
+  font-size: 10px; color: var(--muted); letter-spacing: 0.08em;
+  font-weight: 500; margin-bottom: 10px; margin-top: 18px;
+}
+.sec-title:first-child { margin-top: 0; }
+
+/* JD panel */
+.skill-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.skill-tag {
+  padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: 500;
+}
+.tag-must { background: var(--green-bg); color: var(--green); border: 0.5px solid #c5e0bc; }
+.tag-good { background: var(--amber-bg); color: var(--amber); border: 0.5px solid #f0d99a; }
+.tag-info { background: #eef4ff; color: #2a4ea0; border: 0.5px solid #c0d0f5; }
+.insight-box {
+  background: var(--black); border-radius: 10px; padding: 14px 16px; margin-top: 4px;
+}
+.insight-label { font-size: 10px; color: rgba(255,255,255,0.35); letter-spacing: 0.08em; margin-bottom: 5px; }
+.insight-text { font-size: 12px; color: rgba(255,255,255,0.8); line-height: 1.7; font-weight: 300; }
+
+/* Gap panel */
+.gap-card {
+  background: var(--bg); border-radius: 10px; padding: 12px 14px; margin-bottom: 8px;
+}
+.gap-badge {
+  display: inline-block; padding: 2px 8px; border-radius: 3px;
+  font-size: 10px; font-weight: 500; margin-bottom: 6px;
+}
+.badge-h { background: var(--red-bg); color: var(--red); }
+.badge-m { background: var(--amber-bg); color: var(--amber); }
+.badge-l { background: #f0f0f0; color: var(--mid); }
+.gap-name { font-size: 13px; font-weight: 500; color: var(--dark); margin-bottom: 4px; }
+.gap-why { font-size: 11px; color: var(--light); line-height: 1.6; }
+.gap-now { font-size: 11px; color: var(--muted); margin-top: 3px; font-style: italic; }
+.alert-box {
+  border-left: 2px solid var(--red); padding: 10px 14px;
+  background: var(--red-bg); border-radius: 0 8px 8px 0; margin-bottom: 8px;
+}
+.alert-label { font-size: 10px; color: var(--red); font-weight: 500; margin-bottom: 3px; letter-spacing: 0.06em; }
+.alert-text { font-size: 12px; color: #6b1c1c; line-height: 1.6; }
+.eval-box {
+  background: var(--bg); border-radius: 10px; padding: 12px 14px;
+  font-size: 12px; color: var(--mid); line-height: 1.75;
+}
+
+/* Roadmap panel */
+.week-block {
+  border-left: 2px solid var(--dark); padding: 10px 14px;
+  background: var(--bg); border-radius: 0 10px 10px 0; margin-bottom: 10px;
+}
+.week-head { font-size: 11px; font-weight: 500; color: var(--dark); margin-bottom: 6px; }
+.week-row { font-size: 12px; color: var(--mid); line-height: 1.7; margin-bottom: 3px; }
+.week-row b { color: var(--dark); font-weight: 500; }
+.dir-card {
+  background: var(--bg); border-radius: 10px; padding: 12px 14px; margin-bottom: 8px;
+}
+.dir-name { font-size: 13px; font-weight: 500; color: var(--dark); margin-bottom: 6px; }
+.dir-row { font-size: 11px; color: var(--mid); line-height: 1.65; margin-bottom: 3px; }
+.dir-row b { color: var(--dark); }
+.first-step-box {
+  background: var(--black); border-radius: 10px; padding: 14px 16px; margin-top: 4px;
+}
+.fs-label { font-size: 10px; color: rgba(255,255,255,0.35); letter-spacing: 0.08em; margin-bottom: 5px; }
+.fs-text { font-size: 13px; color: #fff; line-height: 1.6; font-weight: 400; }
+
+/* Bottom bar */
+.result-bottom {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 10px 20px 20px; background: var(--white);
+  border-top: 1px solid var(--border); display: flex; gap: 8px;
+}
+.btn-save {
+  flex: 1; padding: 11px; background: var(--bg); border: 1px solid var(--border);
+  border-radius: 10px; font-size: 12px; color: var(--mid); font-family: inherit;
+  cursor: pointer; font-weight: 400;
+}
+.btn-restart {
+  flex: 1; padding: 11px; background: var(--black); border: none;
+  border-radius: 10px; font-size: 12px; color: var(--white); font-family: inherit;
+  cursor: pointer; font-weight: 500;
+}
+
+/* streaming cursor */
+.cursor::after { content: '|'; animation: blink 0.8s infinite; color: var(--dark); }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+/* scrollbar */
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<div class="phone-shell">
+
+  <!-- Status bar -->
+  <div class="status-bar">
+    <span class="status-time">9:41</span>
+    <div class="status-icons">
+      <span>●●●</span><span>WiFi</span><span>100%</span>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN 1: Input ══ -->
+  <div class="screen active" id="s-input">
+    <div class="hero">
+      <div class="hero-eyebrow">AI CAREER COPILOT</div>
+      <div class="hero-title">求职能力<br>导航系统</div>
+      <div class="hero-sub">理解岗位 · 评估差距 · 规划路径</div>
+      <div class="step-pills">
+        <div class="pill active">① 填写信息</div>
+        <div class="pill">② AI 分析</div>
+        <div class="pill">③ 查看报告</div>
+      </div>
+    </div>
+    <div class="input-body">
+      <div class="field-label">
+        目标岗位 JD <span id="jd-count">0 字</span>
+      </div>
+      <textarea id="jd-input" rows="6"
+        placeholder="粘贴岗位JD原文，包含岗位职责和任职要求..."></textarea>
+      <div class="char-hint">建议粘贴完整JD，分析越准确</div>
+
+      <div class="field-label">
+        个人背景 <span id="bg-count">0 字</span>
+      </div>
+      <textarea id="bg-input" rows="5"
+        placeholder="描述你的专业、实习经历、技能、课程等..."></textarea>
+      <div class="char-hint">无需格式，用自己的话描述即可</div>
+
+      <button class="btn-primary" id="start-btn" onclick="startAnalysis()">
+        开始 AI 分析 →
+      </button>
+      <button class="btn-ghost" onclick="fillExample()">
+        填入示例内容
+      </button>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN 2: Loading ══ -->
+  <div class="screen" id="s-loading">
+    <div class="loading-nav">
+      <button class="back-btn" onclick="goBack()">←</button>
+      <span class="nav-title-text">分析中</span>
+    </div>
+    <div class="loading-body">
+      <div class="loader-ring"><div class="spinner"></div></div>
+      <div class="loading-title">AI 正在分析中</div>
+      <div class="loading-sub">三个模块依次处理<br>预计需要 20–40 秒，请稍候</div>
+      <div class="steps-list">
+        <div class="step-row s-pending" id="step-1">
+          <div class="step-icon" id="icon-1">1</div>
+          <span class="step-label">岗位解析</span>
+        </div>
+        <div class="step-row s-pending" id="step-2">
+          <div class="step-icon" id="icon-2">2</div>
+          <span class="step-label">能力差距分析</span>
+        </div>
+        <div class="step-row s-pending" id="step-3">
+          <div class="step-icon" id="icon-3">3</div>
+          <span class="step-label">成长路径生成</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN 3: Result ══ -->
+  <div class="screen" id="s-result">
+    <div class="result-nav">
+      <div class="result-nav-top">
+        <button class="back-btn" onclick="goBack()">←</button>
+        <span class="nav-title-text">你的分析报告</span>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn on" onclick="switchTab('jd')">岗位解析</button>
+        <button class="tab-btn" onclick="switchTab('gap')">差距分析</button>
+        <button class="tab-btn" onclick="switchTab('road')">成长路径</button>
+      </div>
+    </div>
+    <div class="result-body">
+
+      <!-- JD Panel -->
+      <div class="tab-panel on" id="panel-jd">
+        <div class="sec-title">硬技能</div>
+        <div class="skill-tags" id="hard-skills"></div>
+        <div class="sec-title">软技能</div>
+        <div class="skill-tags" id="soft-skills"></div>
+        <div class="sec-title">隐性要求</div>
+        <div class="skill-tags" id="hidden-skills"></div>
+        <div class="sec-title">岗位核心关键词</div>
+        <div class="skill-tags" id="keywords"></div>
+        <div class="sec-title">一句话定位</div>
+        <div class="insight-box">
+          <div class="insight-label">POSITIONING</div>
+          <div class="insight-text" id="positioning"></div>
+        </div>
+      </div>
+
+      <!-- Gap Panel -->
+      <div class="tab-panel" id="panel-gap">
+        <div class="sec-title">已具备能力</div>
+        <div id="strengths-list"></div>
+        <div class="sec-title">核心差距</div>
+        <div id="gaps-list"></div>
+        <div class="sec-title">致命风险提示</div>
+        <div class="alert-box">
+          <div class="alert-label">RISK ALERT</div>
+          <div class="alert-text" id="alert-text"></div>
+        </div>
+        <div class="sec-title">综合评估</div>
+        <div class="eval-box" id="eval-text"></div>
+      </div>
+
+      <!-- Roadmap Panel -->
+      <div class="tab-panel" id="panel-road">
+        <div class="sec-title">1个月冲刺计划</div>
+        <div id="sprint-list"></div>
+        <div class="sec-title">3个月能力规划</div>
+        <div id="longterm-list"></div>
+        <div class="sec-title">今天就能做的第一步</div>
+        <div class="first-step-box">
+          <div class="fs-label">FIRST ACTION</div>
+          <div class="fs-text" id="first-step"></div>
+        </div>
+      </div>
+
+    </div>
+    <div class="result-bottom">
+      <button class="btn-save" onclick="copyReport()">复制报告</button>
+      <button class="btn-restart" onclick="restart()">重新分析</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const JD_EXAMPLE = `岗位名称：HRBP（人力资源业务伙伴）
+所属部门：人力资源中心
+汇报对象：HR总监
+
+岗位职责：
+1. 深入理解业务部门战略，提供专业HR支持，推动组织效能提升
+2. 负责业务部门的人才招募与配置，识别并引进关键人才
+3. 主导员工关系管理，处理劳动争议，维护良好的雇主品牌形象
+4. 运用数据分析工具，定期输出人效报告，为业务决策提供数据支撑
+5. 结合AI工具优化人才盘点、绩效评估等HR流程
+
+任职要求：
+1. 本科及以上学历，人力资源管理、心理学等相关专业优先
+2. 熟悉劳动法规，有扎实的HR基础知识
+3. 具备数据分析能力，熟练使用Excel/飞书等工具
+4. 有AI工具使用经验者优先（如豆包、ChatGPT等）
+5. 优秀的沟通能力和业务敏感度，能快速理解业务逻辑`;
+
+const BG_EXAMPLE = `本科，人力资源管理专业，大四在读，GPA 3.7。
+
+实习经历：
+- 某互联网公司HR部门实习3个月，负责校招简历筛选、面试安排和offer跟进，协助完成200+份简历的初筛
+- 在校期间担任学生会人力部部长，负责200人社团的招新与活动组织
+
+技能：
+- 熟练使用Excel做基础数据统计和透视表
+- 修过组织行为学、薪酬管理、劳动法、人才测评等课程
+- 了解ChatGPT等AI工具，日常用来辅助写作
+- 英语CET-6，可阅读英文材料`;
+
+let resultData = null;
+
+document.getElementById('jd-input').addEventListener('input', function() {
+  document.getElementById('jd-count').textContent = this.value.length + ' 字';
+});
+document.getElementById('bg-input').addEventListener('input', function() {
+  document.getElementById('bg-count').textContent = this.value.length + ' 字';
+});
+
+function fillExample() {
+  document.getElementById('jd-input').value = JD_EXAMPLE;
+  document.getElementById('bg-input').value = BG_EXAMPLE;
+  document.getElementById('jd-count').textContent = JD_EXAMPLE.length + ' 字';
+  document.getElementById('bg-count').textContent = BG_EXAMPLE.length + ' 字';
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function goBack() {
+  if (document.getElementById('s-loading').classList.contains('active')) {
+    showScreen('s-input');
+  } else {
+    showScreen('s-input');
+  }
+}
+
+function restart() { showScreen('s-input'); }
+
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('on'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('on'));
+  document.querySelector(`[onclick="switchTab('${name}')"]`).classList.add('on');
+  document.getElementById('panel-' + name).classList.add('on');
+}
+
+function setStep(n, state) {
+  const row = document.getElementById('step-' + n);
+  const icon = document.getElementById('icon-' + n);
+  row.className = 'step-row s-' + state;
+  if (state === 'done') icon.textContent = '✓';
+  else if (state === 'running') icon.innerHTML = '<div class="mini-spin"></div>';
+  else icon.textContent = n;
+}
+
+async function startAnalysis() {
+  const jd = document.getElementById('jd-input').value.trim();
+  const bg = document.getElementById('bg-input').value.trim();
+  if (!jd || !bg) {
+    alert('请填写岗位JD和个人背景后再开始分析');
+    return;
+  }
+
+  showScreen('s-loading');
+  setStep(1, 'running'); setStep(2, 'pending'); setStep(3, 'pending');
+
+  const prompt = `你是一位拥有10年经验的资深HR顾问兼职业发展教练。请对以下信息进行三步分析，严格按JSON格式输出，不要任何其他内容。
+
+【岗位JD】
+${jd}
+
+【候选人背景】
+${bg}
+
+请输出以下JSON结构（所有字段必须存在，数组至少2项）：
+{
+  "jd": {
+    "hard_skills": [{"name":"技能名","level":"★★★/★★/★","scene":"应用场景一句话"}],
+    "soft_skills": [{"name":"能力名","level":"★★★/★★/★","desc":"一句话说明"}],
+    "hidden_skills": [{"name":"隐性要求","reason":"为什么需要"}],
+    "keywords": ["关键词1","关键词2","关键词3","关键词4","关键词5"],
+    "positioning": "一句话岗位定位"
+  },
+  "gap": {
+    "strengths": [{"name":"能力点","match":"与岗位的对应关系"}],
+    "gaps": [
+      {"name":"差距名","impact":"高/中/低","why":"面试中如何暴露","now":"当前水平"},
+      {"name":"差距名","impact":"高/中/低","why":"判断理由","now":"现状"}
+    ],
+    "alert": "最致命的短板及筛选中如何出现",
+    "eval": "2-3句综合评估，候选人竞争力水平和最大突破口"
+  },
+  "roadmap": {
+    "sprint": [
+      {"week":"第1-2周","focus":"主攻方向","action":"具体做什么","how":"操作步骤","proof":"完成标准"},
+      {"week":"第3-4周","focus":"主攻方向","action":"具体做什么","how":"操作步骤","proof":"完成标准"}
+    ],
+    "longterm": [
+      {"dir":"方向名称","path":"学习路径","project":"实践项目","milestone":"3个月里程碑"},
+      {"dir":"方向名称","path":"学习路径","project":"实践项目","milestone":"3个月里程碑"}
+    ],
+    "first_step": "今天就能开始的极度具体的最小行动"
+  }
+}`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 2000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    setStep(1, 'done'); setStep(2, 'running');
+
+    const data = await res.json();
+    const raw = data.content.map(i => i.text || '').join('').replace(/```json|```/g, '').trim();
+    const r = JSON.parse(raw);
+    resultData = r;
+
+    setStep(2, 'done'); setStep(3, 'running');
+    await new Promise(resolve => setTimeout(resolve, 600));
+    setStep(3, 'done');
+    await new Promise(resolve => setTimeout(resolve, 400));
+
+    renderResult(r);
+    showScreen('s-result');
+
+  } catch(e) {
+    setStep(1, 'pending'); setStep(2, 'pending'); setStep(3, 'pending');
+    showScreen('s-input');
+    alert('分析失败，请检查网络后重试。\n错误：' + e.message);
+  }
+}
+
+function renderResult(r) {
+  // JD panel
+  const levelColor = { '★★★': 'tag-must', '★★': 'tag-good', '★': 'tag-info' };
+  document.getElementById('hard-skills').innerHTML =
+    r.jd.hard_skills.map(s => `<span class="skill-tag ${levelColor[s.level]||'tag-info'}" title="${s.scene}">${s.name} ${s.level}</span>`).join('');
+  document.getElementById('soft-skills').innerHTML =
+    r.jd.soft_skills.map(s => `<span class="skill-tag ${levelColor[s.level]||'tag-info'}" title="${s.desc}">${s.name} ${s.level}</span>`).join('');
+  document.getElementById('hidden-skills').innerHTML =
+    r.jd.hidden_skills.map(s => `<span class="skill-tag tag-info" title="${s.reason}">${s.name}</span>`).join('');
+  document.getElementById('keywords').innerHTML =
+    r.jd.keywords.map(k => `<span class="skill-tag" style="background:#f0f0f0;color:#333;border:0.5px solid #ddd;">${k}</span>`).join('');
+  document.getElementById('positioning').textContent = r.jd.positioning;
+
+  // Gap panel
+  document.getElementById('strengths-list').innerHTML = r.gap.strengths.map(s =>
+    `<div class="gap-card"><div class="gap-name" style="color:var(--green);">✓ ${s.name}</div><div class="gap-why">${s.match}</div></div>`
+  ).join('');
+
+  const impactClass = { '高': 'badge-h', '中': 'badge-m', '低': 'badge-l' };
+  document.getElementById('gaps-list').innerHTML = r.gap.gaps.map(g =>
+    `<div class="gap-card">
+      <span class="gap-badge ${impactClass[g.impact]||'badge-l'}">${g.impact}影响</span>
+      <div class="gap-name">${g.name}</div>
+      <div class="gap-why">面试风险：${g.why}</div>
+      <div class="gap-now">当前状态：${g.now}</div>
+    </div>`
+  ).join('');
+  document.getElementById('alert-text').textContent = r.gap.alert;
+  document.getElementById('eval-text').textContent = r.gap.eval;
+
+  // Roadmap panel
+  document.getElementById('sprint-list').innerHTML = r.roadmap.sprint.map(s =>
+    `<div class="week-block">
+      <div class="week-head">${s.week}  ·  ${s.focus}</div>
+      <div class="week-row"><b>行动：</b>${s.action}</div>
+      <div class="week-row"><b>方法：</b>${s.how}</div>
+      <div class="week-row"><b>完成标准：</b>${s.proof}</div>
+    </div>`
+  ).join('');
+  document.getElementById('longterm-list').innerHTML = r.roadmap.longterm.map(d =>
+    `<div class="dir-card">
+      <div class="dir-name">${d.dir}</div>
+      <div class="dir-row"><b>学习路径：</b>${d.path}</div>
+      <div class="dir-row"><b>实践项目：</b>${d.project}</div>
+      <div class="dir-row"><b>3个月里程碑：</b>${d.milestone}</div>
+    </div>`
+  ).join('');
+  document.getElementById('first-step').textContent = r.roadmap.first_step;
+}
+
+function copyReport() {
+  if (!resultData) return;
+  const r = resultData;
+  const text = `AI Career Copilot 分析报告\n${'─'.repeat(30)}\n\n【岗位定位】\n${r.jd.positioning}\n\n【综合评估】\n${r.gap.eval}\n\n【风险提示】\n${r.gap.alert}\n\n【今天的第一步】\n${r.roadmap.first_step}`;
+  navigator.clipboard.writeText(text).then(() => alert('报告摘要已复制到剪贴板'));
+}
+</script>
+</body>
+</html>
